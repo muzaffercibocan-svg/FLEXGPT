@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLEXGPT - Oyun Portalı</title>
+<!-- GOOGLE DOĞRULAMA ETİKETİNİ HEMEN BU SATIRIN ALTINA YAPIŞTIRIN -->
+
+<style>
+body{font-family:sans-serif;background:#090d16;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;margin:0;padding:16px;box-sizing:border-box}
+.card{background:#131c2e;padding:20px;border-radius:16px;width:100%;max-width:440px;border:1px solid #26334d}
+h1{text-align:center;color:#facc15;margin:0 0 12px;letter-spacing:3px}
+input,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #334155;box-sizing:border-box;font-size:14px;background:#1e293b;color:#f8fafc}
+button{background:#eab308;color:#090d16;font-weight:bold;border:none;cursor:pointer}
+.hidden{display:none}
+.profile-box{text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid #26334d}
+.avatar{width:100px;height:100px;border-radius:50%;border:3px solid #facc15;object-fit:cover;background:#1e293b}
+.upload-label{display:block;font-size:11px;color:#facc15;cursor:pointer;margin-top:4px;text-decoration:underline}
+.badge{display:inline-block;background:#facc15;color:#090d16;padding:4px 12px;border-radius:999px;font-size:12px;font-weight:bold;margin-top:6px}
+.box{background:#0f172a;padding:12px;border-radius:10px;margin-top:12px;font-size:14px;border:1px solid #1e293b}
+.box h3{margin:0 0 8px;color:#facc15;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding:6px 0}
+.small-btn{width:auto;padding:5px 9px;font-size:12px;margin:0}
+.danger-btn{background:#ef4444;color:#fff}
+.ann{background:rgba(250,204,21,.1);border-left:3px solid #facc15;padding:10px;border-radius:6px;margin-bottom:12px;font-size:13px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>FLEXGPT</h1>
+<div id="loginView">
+<input type="text" id="usernameInput" placeholder="Oyun nickin">
+<input type="password" id="passwordInput" placeholder="Giriş parolası">
+<button onclick="login()">Sisteme Giriş Yap</button>
+<p id="loginError" style="color:#f87171;text-align:center;font-size:13px"></p>
+</div>
+<div id="appView" class="hidden">
+<div class="profile-box">
+<img id="avatarImg" class="avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://w3.org' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231e293b'/><text x='50' y='55' font-size='14' fill='%23facc15' text-anchor='middle'>MUMYA</text></svg>">
+<label for="photoUpload" class="upload-label">Sarı Mumya Resmi Seç</label>
+<input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="changeAvatar(event)">
+<div id="welcomeText" style="font-size:18px;font-weight:bold;margin-top:8px"></div>
+<div id="roleBadge" class="badge"></div>
+<div id="quotaText" style="color:#94a3b8;font-size:13px;margin-top:6px"></div>
+</div>
+<div class="ann"><strong>📢 Duyuru:</strong> <span id="annText">Akşam 21:00'de klan maçı var!</span></div>
+<input type="text" id="searchInput" placeholder="Oyuncu adı veya nick yaz...">
+<button onclick="searchPlayer()">Oyuncu Kartını Getir</button>
+<div id="searchResult" class="box hidden"></div>
+<div id="adminPanel" class="hidden">
+<div class="box">
+<h3>📢 Duyuruyu Güncelle</h3>
+<input type="text" id="newAnn" placeholder="Yeni duyuru...">
+<button onclick="updateAnn()">Yayınla</button>
+</div>
+<div class="box">
+<h3>+ Yeni Oyuncu Ekle</h3>
+<input type="text" id="pName" placeholder="Oyuncu Adı">
+<input type="text" id="pNick" placeholder="Oyun Nicki">
+<input type="text" id="pId" placeholder="Oyun ID">
+<input type="text" id="pRole" placeholder="Görevi">
+<input type="text" id="pRank" placeholder="Rütbesi">
+<button onclick="addPlayer()">Kaydet</button>
+</div>
+<div class="box"><h3>Kayıtlı Oyuncular</h3><div id="playerList"></div></div>
+<div class="box"><h3>Giren Üyeler</h3><div id="userList"></div></div>
+</div>
+<button onclick="logout()" style="background:#334155;color:#fff;margin-top:14px">Çıkış Yap</button>
+</div>
+</div>
+<script>
+const ADMIN_PASS="yönetici515167^_^",MEMBER_PASS="flexo6767";
+let players=JSON.parse(localStorage.getItem("flex_p"))||[{name:"Cihat",nick:"FLEX_Cihat",id:"5100200300",role:"Klan Lideri",rank:"Fatih"}];
+let users=JSON.parse(localStorage.getItem("flex_u"))||[],cur=null;
+if(localStorage.getItem("flex_av"))document.getElementById("avatarImg").src=localStorage.getItem("flex_av");
+if(localStorage.getItem("flex_an"))document.getElementById("annText").textContent=localStorage.getItem("flex_an");
+function changeAvatar(e){const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{document.getElementById("avatarImg").src=ev.target.result;localStorage.setItem("flex_av",ev.target.result)};r.readAsDataURL(f)}
+function updateAnn(){const t=document.getElementById("newAnn").value.trim();if(!t)return;document.getElementById("annText").textContent=t;localStorage.setItem("flex_an",t);document.getElementById("newAnn").value=""}
+function login(){
+const u=document.getElementById("usernameInput").value.trim()||"Oyuncu",p=document.getElementById("passwordInput").value.trim(),err=document.getElementById("loginError");
+if(p===ADMIN_PASS)cur={name:"Cihat",role:"Yönetici",quota:Infinity};
+else if(p===MEMBER_PASS){let ex=users.find(x=>x.name.toLowerCase()===u.toLowerCase());if(!ex){ex={name:u,role:"Normal Üye",quota:15};users.push(ex);save()}cur=ex}
+else{err.textContent="Hatalı parola!";return}
+err.textContent="";document.getElementById("loginView").classList.add("hidden");document.getElementById("appView").classList.remove("hidden");document.getElementById("searchResult").classList.add("hidden");
+if(cur.role==="Yönetici"){document.getElementById("welcomeText").textContent="Hoşgeldin Cihat";document.getElementById("quotaText").textContent="Sorgu Hakkı: Sınırsız";document.getElementById("adminPanel").classList.remove("hidden");render()}
+else{document.getElementById("welcomeText").textContent="Hoşgeldiniz";document.getElementById("quotaText").textContent="Kalan Hak: "+(cur.role==="Başkan Yardımcısı"?"Sınırsız":cur.quota+"/15");document.getElementById("adminPanel").classList.add("hidden")}
+document.getElementById("roleBadge").textContent=cur.role}
+function searchPlayer(){
+const q=document.getElementById("searchInput").value.trim().toLowerCase(),res=document.getElementById("searchResult");if(!q)return;
+if(cur.role==="Normal Üye"){if(cur.quota<=0){res.classList.remove("hidden");res.innerHTML="<span style='color:#f87171'>15 hakkınız doldu!</span>";return}cur.quota--;save();document.getElementById("quotaText").textContent="Kalan Hak: "+cur.quota+"/15"}
+const f=players.find(p=>p.name.toLowerCase().includes(q)||p.nick.toLowerCase().includes(q));res.classList.remove("hidden");
+res.innerHTML=f?"<b>Ad:</b> "+f.name+"<br><b>Nick:</b> "+f.nick+"<br><b>ID:</b> "+f.id+"<br><b>Görev:</b> "+f.role+"<br><b>Rütbe:</b> "+f.rank:"Kayıtlı oyuncu bulunamadı."}
+function addPlayer(){
+const n=document.getElementById("pName").value.trim(),nk=document.getElementById("pNick").value.trim();if(!n||!nk)return alert("Ad ve Nick girin.");
+players.push({name:n,nick:nk,id:document.getElementById("pId").value||"-",role:document.getElementById("pRole").value||"Oyuncu",rank:document.getElementById("pRank").value||"-"});
+save();render();["pName","pNick","pId","pRole","pRank"].forEach(id=>document.getElementById(id).value="")}
+function delP(i){players.splice(i,1);save();render()}
+function togV(i){users[i].role=users[i].role==="Normal Üye"?"Başkan Yardımcısı":"Normal Üye";save();render()}
+function render(){
+document.getElementById("playerList").innerHTML=players.map((p,i)=>"<div class='row'><span><b>"+p.name+"</b> ("+p.nick+")</span><button class='small-btn danger-btn' onclick='delP("+i+")'>Sil</button></div>").join("")||"Kayıt yok.";
+document.getElementById("userList").innerHTML=users.map((u,i)=>"<div class='row'><span>"+u.name+" ["+u.role+"]</span><button class='small-btn' onclick='togV("+i+")'>"+(u.role==="Başkan Yardımcısı"?"Üye Yap":"Bşk. Yrd. Yap")+"</button></div>").join("")||"Üye yok."}
+function save(){localStorage.setItem("flex_p",JSON.stringify(players));localStorage.setItem("flex_u",JSON.stringify(users))}
+function logout(){cur=null;document.getElementById("appView").classList.add("hidden");document.getElementById("loginView").classList.remove("hidden");document.getElementById("passwordInput").value=""}
+</script>
+</body>
+</html>
