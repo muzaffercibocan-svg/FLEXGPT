@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLEXGPT - Oyun ve Sosyal Portalı</title>
+<!-- GOOGLE DOĞRULAMA ETİKETİNİ HEMEN BU SATIRIN ALTINA YAPIŞTIRIN -->
+
+<style>
+body{font-family:sans-serif;background:#090d16;color:#f8fafc;display:flex;justify-content:center;min-height:100vh;margin:0;padding:12px;box-sizing:border-box}
+.card{background:#131c2e;padding:18px;border-radius:16px;width:100%;max-width:460px;border:1px solid #26334d}
+h1{text-align:center;color:#facc15;margin:0 0 12px;letter-spacing:3px}
+input,button{width:100%;padding:11px;margin:5px 0;border-radius:10px;border:1px solid #334155;box-sizing:border-box;font-size:14px;background:#1e293b;color:#f8fafc}
+button{background:#eab308;color:#090d16;font-weight:bold;border:none;cursor:pointer}
+.hidden{display:none!important}
+.profile-box{text-align:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #26334d}
+.avatar{width:86px;height:86px;border-radius:50%;border:3px solid #facc15;object-fit:cover;background:#1e293b}
+.upload-label{display:block;font-size:11px;color:#facc15;cursor:pointer;margin-top:4px;text-decoration:underline}
+.badge{display:inline-block;background:#facc15;color:#090d16;padding:3px 11px;border-radius:999px;font-size:12px;font-weight:bold;margin-top:5px}
+.box{background:#0f172a;padding:12px;border-radius:10px;margin-top:10px;font-size:14px;border:1px solid #1e293b}
+.box h3{margin:0 0 8px;color:#facc15;font-size:15px}
+.row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1e293b;padding:7px 0;gap:6px}
+.small-btn{width:auto;padding:5px 9px;font-size:12px;margin:0}
+.danger-btn{background:#ef4444;color:#fff}
+.sec-btn{background:#334155;color:#fff}
+.ann{background:rgba(250,204,21,.1);border-left:3px solid #facc15;padding:10px;border-radius:6px;margin-bottom:10px;font-size:13px}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:12px}
+.tab-btn{padding:8px 4px;font-size:12px;background:#1e293b;color:#cbd5e1;border:1px solid #334155;border-radius:8px;margin:0}
+.tab-btn.active{background:#facc15;color:#090d16;border-color:#facc15;font-weight:bold}
+.chat-area{height:230px;overflow-y:auto;background:#090d16;border:1px solid #1e293b;border-radius:8px;padding:8px;margin-bottom:8px;display:flex;flex-direction:column;gap:6px}
+.msg{background:#1e293b;padding:7px 10px;border-radius:8px;font-size:13px;max-width:85%;word-wrap:break-word}
+.msg.me{background:#eab308;color:#090d16;align-self:flex-end}
+.msg small{display:block;font-size:10px;opacity:0.75;margin-bottom:2px}
+.chat-input-row{display:flex;gap:6px}
+.chat-input-row input{margin:0;flex:1}
+.chat-input-row button{margin:0;width:auto;padding:0 14px}
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:10px auto;max-width:240px}
+.ttt-cell{height:70px;background:#1e293b;border:1px solid #334155;border-radius:10px;font-size:28px;font-weight:bold;color:#facc15;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.call-frame{width:100%;height:360px;border:none;border-radius:10px;background:#000;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>FLEXGPT</h1>
+
+<div id="loginView">
+<input type="text" id="usernameInput" placeholder="Oyun nickin (Benzersiz bir nick yaz)">
+<input type="password" id="passwordInput" placeholder="Giriş parolası">
+<button onclick="login()">Sisteme Giriş Yap</button>
+<p id="loginError" style="color:#f87171;text-align:center;font-size:13px"></p>
+</div>
+
+<div id="appView" class="hidden">
+<div class="profile-box">
+<img id="avatarImg" class="avatar" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='%231e293b'/><text x='50' y='55' font-size='14' fill='%23facc15' text-anchor='middle'>MUMYA</text></svg>">
+<label for="photoUpload" class="upload-label">Profil Resmi Seç</label>
+<input type="file" id="photoUpload" accept="image/*" class="hidden" onchange="changeAvatar(event)">
+<div id="welcomeText" style="font-size:17px;font-weight:bold;margin-top:6px"></div>
+<div id="roleBadge" class="badge"></div>
+<div id="quotaText" style="color:#94a3b8;font-size:12px;margin-top:4px"></div>
+</div>
+
+<div class="ann"><strong>📢 Duyuru:</strong> <span id="annText">Yükleniyor...</span></div>
+
+<div class="tabs">
+<button class="tab-btn active" onclick="switchTab('portal',this)">🏠 Portal</button>
+<button class="tab-btn" onclick="switchTab('chat',this)">💬 Sohbet</button>
+<button class="tab-btn" onclick="switchTab('call',this)">📹 Arama</button>
+<button class="tab-btn" onclick="switchTab('game',this)">🎮 2P Oyun</button>
+</div>
+
+<div id="tab-portal">
+<input type="text" id="searchInput" placeholder="Oyuncu adı veya nick yaz...">
+<button onclick="searchPlayer()">Oyuncu Kartını Getir</button>
+<div id="searchResult" class="box hidden"></div>
+
+<div id="adminPanel" class="hidden">
+<div class="box">
+<h3>📢 Duyuruyu Güncelle (Herkeste Değişir)</h3>
+<input type="text" id="newAnn" placeholder="Yeni duyuru...">
+<button onclick="updateAnn()">Yayınla</button>
+</div>
+<div class="box">
+<h3>+ Yeni Oyuncu Ekle</h3>
+<input type="text" id="pName" placeholder="Oyuncu Adı">
+<input type="text" id="pNick" placeholder="Oyun Nicki">
+<input type="text" id="pId" placeholder="Oyun ID">
+<input type="text" id="pRole" placeholder="Görevi">
+<input type="text" id="pRank" placeholder="Rütbesi">
+<button onclick="addPlayer()">Kaydet</button>
+</div>
+<div class="box"><h3>Kayıtlı Oyuncular</h3><div id="playerList"></div></div>
+<div class="box"><h3>Kayıtlı Üyeler</h3><div id="userList"></div></div>
+</div>
+</div>
+
+<div id="tab-chat" class="hidden">
+<div style="display:flex;gap:6px;margin-bottom:8px">
+<button id="btnGroupMode" class="small-btn" style="flex:1" onclick="setChatMode('group')">🌐 Klan Grup Sohbeti</button>
+<button id="btnDmMode" class="small-btn sec-btn" style="flex:1" onclick="setChatMode('dm')">🔒 Özel Mesaj & Arkadaşlar</button>
+</div>
+
+<div id="dmControls" class="box hidden" style="margin-top:0;margin-bottom:8px">
+<h3>👥 Arkadaşlarım & Özel Sohbet</h3>
+<div class="chat-input-row">
+<input type="text" id="friendNickInput" placeholder="Arkadaş nicki yaz...">
+<button onclick="addFriend()">+ Ekle</button>
+</div>
+<div id="friendsList" style="margin-top:8px"></div>
+<div id="activeDmTitle" style="color:#facc15;font-size:12px;margin-top:6px;font-weight:bold"></div>
+</div>
+
+<div id="chatBox" class="chat-area"></div>
+<div class="chat-input-row">
+<input type="text" id="msgInput" placeholder="Mesaj yaz..." onkeypress="if(event.key==='Enter')sendMsg()">
+<button onclick="sendMsg()">Gönder</button>
+</div>
+</div>
+
+<div id="tab-call" class="hidden">
+<div class="box" style="margin-top:0">
+<h3>📹 Canlı Sesli & Görüntülü Oda</h3>
+<p style="font-size:12px;color:#94a3b8;margin:4px 0 8px">Aynı oda adını giren klan üyeleriyle sesli veya görüntülü görüşün.</p>
+<input type="text" id="roomNameInput" value="FLEXGPT-KLAN-ODASI" placeholder="Oda adı girin...">
+<div style="display:flex;gap:6px">
+<button onclick="startCall()">Odaya Katıl / Başlat</button>
+<button class="danger-btn" onclick="endCall()">Ayrıl</button>
+</div>
+<div id="callContainer"></div>
+</div>
+</div>
+
+<div id="tab-game" class="hidden">
+<div class="box" style="margin-top:0">
+<h3>🎮 İki Kişilik Canlı XOX Düellosu</h3>
+<p style="font-size:12px;color:#94a3b8;margin:4px 0 8px">Arkadaşınızla aynı oda numarasını (ör: <b>101</b>) girip karşılıklı oynayın.</p>
+<div class="chat-input-row">
+<input type="text" id="gameRoomInput" placeholder="Oda Kodu (Örn: 101)">
+<button onclick="joinGame()">Odaya Gir</button>
+</div>
+<div id="gameStatus" style="text-align:center;margin-top:10px;font-weight:bold;color:#facc15">Oda kodu girin</div>
+<div id="tttBoard" class="ttt-grid hidden">
+<div class="ttt-cell" onclick="makeMove(0)"></div>
+<div class="ttt-cell" onclick="makeMove(1)"></div>
+<div class="ttt-cell" onclick="makeMove(2)"></div>
+<div class="ttt-cell" onclick="makeMove(3)"></div>
+<div class="ttt-cell" onclick="makeMove(4)"></div>
+<div class="ttt-cell" onclick="makeMove(5)"></div>
+<div class="ttt-cell" onclick="makeMove(6)"></div>
+<div class="ttt-cell" onclick="makeMove(7)"></div>
+<div class="ttt-cell" onclick="makeMove(8)"></div>
+</div>
+<button id="resetGameBtn" class="sec-btn hidden" onclick="resetGame()">Oyunu Sıfırla</button>
+</div>
+</div>
+
+<button onclick="logout()" class="sec-btn" style="margin-top:14px">Çıkış Yap</button>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getDatabase, ref, set, push, onValue, update, remove, get } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+const db = getDatabase(initializeApp({ databaseURL: "https://flexgpt-bb380-default-rtdb.firebaseio.com" }));
+const ADMIN_PASS = "yönetici515167^_^", MEMBER_PASS = "flexo6767";
+
+let cur = null, players = [], users = {}, chatMode = "group", activeDmUser = null, currentGameRoom = null, gameState = null, chatUnsub = null, gameUnsub = null;
+
+if(localStorage.getItem("flex_av")) document.getElementById("avatarImg").src = localStorage.getItem("flex_av");
+window.changeAvatar = e => {
+  const f = e.target.files[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ev => { document.getElementById("avatarImg").src = ev.target.result; localStorage.setItem("flex_av", ev.target.result); }; r.readAsDataURL(f);
+};
+
+onValue(ref(db, "announcement"), s => document.getElementById("annText").textContent = s.val() || "Akşam 21:00'de klan maçı var!");
+onValue(ref(db, "players"), s => {
+  const d = s.val() || {};
+  players = Object.keys(d).map(k => ({ key: k, ...d[k] }));
+  if(!players.length) players = [{ name: "Cihat", nick: "FLEX_Cihat", id: "5100200300", role: "Klan Lideri", rank: "Fatih" }];
+  renderAdmin();
+});
+onValue(ref(db, "users"), s => {
+  users = s.val() || {};
+  if(cur && cur.role !== "Yönetici" && users[cur.id]){
+    cur.role = users[cur.id].role; cur.quota = users[cur.id].quota;
+    document.getElementById("roleBadge").textContent = cur.role;
+    document.getElementById("quotaText").textContent = "Kalan Hak: " + (cur.role === "Başkan Yardımcısı" ? "Sınırsız" : cur.quota + "/15");
+  }
+  renderAdmin(); renderFriends();
+});
+
+window.login = async () => {
+  const rawName = document.getElementById("usernameInput").value.trim(), p = document.getElementById("passwordInput").value.trim(), err = document.getElementById("loginError");
+  if(!rawName){ err.textContent = "Lütfen bir oyun nicki yazın!"; return; }
+  const safeId = rawName.toLowerCase().replace(/[^a-z0-9_ğüşöçı]/g, "_");
+  if(p === ADMIN_PASS){
+    cur = { id: "cihat_admin", name: "Cihat", role: "Yönetici", quota: 999999 };
+    await update(ref(db, "users/cihat_admin"), { name: "Cihat", role: "Yönetici", quota: 999999 });
+  } else if(p === MEMBER_PASS){
+    const snap = await get(ref(db, "users/" + safeId));
+    if(snap.exists()) cur = { id: safeId, ...snap.val() };
+    else { cur = { id: safeId, name: rawName, role: "Normal Üye", quota: 15 }; await set(ref(db, "users/" + safeId), { name: rawName, role: "Normal Üye", quota: 15 }); }
+  } else { err.textContent = "Hatalı parola!"; return; }
+  err.textContent = "";
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  document.getElementById("searchResult").classList.add("hidden");
+  if(cur.role === "Yönetici"){
+    document.getElementById("welcomeText").textContent = "Hoşgeldin Cihat";
+    document.getElementById("quotaText").textContent = "Sorgu Hakkı: Sınırsız";
+    document.getElementById("adminPanel").classList.remove("hidden");
+  } else {
+    document.getElementById("welcomeText").textContent = "Hoşgeldin " + cur.name;
+    document.getElementById("quotaText").textContent = "Kalan Hak: " + (cur.role === "Başkan Yardımcısı" ? "Sınırsız" : cur.quota + "/15");
+    document.getElementById("adminPanel").classList.add("hidden");
+  }
+  document.getElementById("roleBadge").textContent = cur.role;
+  listenGroupChat(); renderFriends();
+};
+
+window.switchTab = (t, btn) => {
+  ["portal","chat","call","game"].forEach(x => document.getElementById("tab-" + x).classList.add("hidden"));
+  document.getElementById("tab-" + t).classList.remove("hidden");
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+  btn.classList.add("active");
+};
+
+window.updateAnn = () => { const t = document.getElementById("newAnn").value.trim(); if(t){ set(ref(db, "announcement"), t); document.getElementById("newAnn").value = ""; } };
+window.searchPlayer = () => {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase(), res = document.getElementById("searchResult"); if(!q) return;
+  if(cur.role === "Normal Üye"){
+    if(cur.quota <= 0){ res.classList.remove("hidden"); res.innerHTML = "<span style='color:#f87171'>15 hakkınız doldu!</span>"; return; }
+    cur.quota--; update(ref(db, "users/" + cur.id), { quota: cur.quota });
+  }
+  const f = players.find(p => p.name.toLowerCase().includes(q) || p.nick.toLowerCase().includes(q));
+  res.classList.remove("hidden");
+  res.innerHTML = f ? `<b>Ad:</b> ${f.name}<br><b>Nick:</b> ${f.nick}<br><b>ID:</b> ${f.id}<br><b>Görev:</b> ${f.role}<br><b>Rütbe:</b> ${f.rank}` : "Kayıtlı oyuncu bulunamadı.";
+};
+
+window.addPlayer = () => {
+  const n = document.getElementById("pName").value.trim(), nk = document.getElementById("pNick").value.trim();
+  if(!n || !nk) return alert("Ad ve Nick girin.");
+  push(ref(db, "players"), { name: n, nick: nk, id: document.getElementById("pId").value || "-", role: document.getElementById("pRole").value || "Oyuncu", rank: document.getElementById("pRank").value || "-" });
+  ["pName","pNick","pId","pRole","pRank"].forEach(id => document.getElementById(id).value = "");
+};
+window.delP = k => { if(k) remove(ref(db, "players/" + k)); };
+window.togV = u => { if(users[u]) update(ref(db, "users/" + u), { role: users[u].role === "Normal Üye" ? "Başkan Yardımcısı" : "Normal Üye" }); };
+
+function renderAdmin(){
+  document.getElementById("playerList").innerHTML = players.map(p => `<div class='row'><span><b>${p.name}</b> (${p.nick})</span>${p.key ? `<button class='small-btn danger-btn' onclick="delP('${p.key}')">Sil</button>` : ""}</div>`).join("") || "Kayıt yok.";
+  document.getElementById("userList").innerHTML = Object.keys(users).filter(k => k !== "cihat_admin").map(u => `<div class='row'><span>${users[u].name} [${users[u].role}]</span><button class='small-btn' onclick="togV('${u}')">${users[u].role === "Başkan Yardımcısı" ? "Üye Yap" : "Bşk. Yrd. Yap"}</button></div>`).join("") || "Üye yok.";
+}
+
+window.setChatMode = m => {
+  chatMode = m;
+  document.getElementById("btnGroupMode").className = m === "group" ? "small-btn" : "small-btn sec-btn";
+  document.getElementById("btnDmMode").className = m === "dm" ? "small-btn" : "small-btn sec-btn";
+  if(m === "group"){ document.getElementById("dmControls").classList.add("hidden"); listenGroupChat(); }
+  else { document.getElementById("dmControls").classList.remove("hidden"); document.getElementById("chatBox").innerHTML = "<div style='color:#94a3b8;text-align:center;margin-top:80px'>Özel sohbet için yukarıdan bir arkadaş seçin.</div>"; renderFriends(); }
+};
+function listenGroupChat(){ if(chatUnsub) chatUnsub(); chatUnsub = onValue(ref(db, "group_chat"), s => { if(chatMode === "group") renderMessages(s.val()); }); }
+window.addFriend = () => {
+  const fName = document.getElementById("friendNickInput").value.trim(); if(!fName) return;
+  const tid = Object.keys(users).find(k => users[k].name.toLowerCase() === fName.toLowerCase());
+  if(!tid) return alert("Bu nickte kayıtlı üye bulunamadı! Önce siteye giriş yapmış olmalı.");
+  if(tid === cur.id) return alert("Kendinizi ekleyemezsiniz.");
+  set(ref(db, `friends/${cur.id}/${tid}`), users[tid].name); set(ref(db, `friends/${tid}/${cur.id}`), cur.name);
+  document.getElementById("friendNickInput").value = ""; alert(users[tid].name + " arkadaş listenize eklendi!");
+};
+function renderFriends(){
+  if(!cur) return;
+  onValue(ref(db, "friends/" + cur.id), s => {
+    const f = s.val() || {};
+    document.getElementById("friendsList").innerHTML = Object.keys(f).map(id => `<div class='row'><span>👤 ${f[id]}</span><button class='small-btn' onclick="openDm('${id}','${f[id]}')">Mesaj At</button></div>`).join("") || "<span style='font-size:12px;color:#94a3b8'>Henüz arkadaşınız yok.</span>";
+  });
+}
+window.openDm = (id, name) => {
+  activeDmUser = { id, name }; document.getElementById("activeDmTitle").textContent = "🔒 " + name + " ile Özel Sohbet";
+  if(chatUnsub) chatUnsub();
+  chatUnsub = onValue(ref(db, "dm_chats/" + [cur.id, id].sort().join("__")), s => { if(chatMode === "dm") renderMessages(s.val()); });
+};
+window.sendMsg = () => {
+  const inp = document.getElementById("msgInput"), text = inp.value.trim(); if(!text) return;
+  const payload = { sender: cur.name, senderId: cur.id, text, time: new Date().toLocaleTimeString("tr-TR",{hour:"2-digit",minute:"2-digit"}) };
+  if(chatMode === "group") push(ref(db, "group_chat"), payload);
+  else { if(!activeDmUser) return alert("Önce arkadaşınızı seçin!"); push(ref(db, "dm_chats/" + [cur.id, activeDmUser.id].sort().join("__")), payload); }
+  inp.value = "";
+};
+function renderMessages(data){
+  const box = document.getElementById("chatBox"), msgs = data ? Object.values(data).slice(-40) : [];
+  box.innerHTML = msgs.map(m => `<div class="msg ${m.senderId === cur.id ? 'me' : ''}"><small>${m.sender} • ${m.time || ''}</small>${m.text}</div>`).join("");
+  box.scrollTop = box.scrollHeight;
+}
+
+window.startCall = () => {
+  const room = document.getElementById("roomNameInput").value.trim().replace(/[^a-zA-Z0-9_-]/g, "") || "FLEXGPTKLAN";
+  document.getElementById("callContainer").innerHTML = `<iframe class="call-frame" allow="camera; microphone; fullscreen; display-capture; autoplay" src="https://meet.jit.si/${room}#userInfo.displayName=%22${encodeURIComponent(cur.name)}%22&config.prejoinPageEnabled=false"></iframe>`;
+};
+window.endCall = () => document.getElementById("callContainer").innerHTML = "";
+
+window.joinGame = async () => {
+  const rCode = document.getElementById("gameRoomInput").value.trim(); if(!rCode) return alert("Oda kodu girin!");
+  currentGameRoom = "games/" + rCode;
+  document.getElementById("tttBoard").classList.remove("hidden"); document.getElementById("resetGameBtn").classList.remove("hidden");
+  const snap = await get(ref(db, currentGameRoom));
+  if(!snap.exists()) await set(ref(db, currentGameRoom), { board: ["","","","","","","","",""], pX: cur.name, pO: "", turn: "X", winner: "" });
+  else if(!snap.val().pO && snap.val().pX !== cur.name) await update(ref(db, currentGameRoom), { pO: cur.name });
+  if(gameUnsub) gameUnsub();
+  gameUnsub = onValue(ref(db, currentGameRoom), s => {
+    gameState = s.val(); if(!gameState) return;
+    document.querySelectorAll(".ttt-cell").forEach((c, i) => c.textContent = gameState.board[i]);
+    const st = document.getElementById("gameStatus");
+    if(gameState.winner) st.textContent = gameState.winner === "Berabere" ? "🤝 Oyun Berabere!" : "🏆 Kazanan: " + gameState.winner;
+    else st.textContent = `Sıra: ${gameState.turn === "X" ? (gameState.pX || "X") : (gameState.pO || "Rakip Bekleniyor...")} (${gameState.turn})`;
+  });
+};
+window.makeMove = i => {
+  if(!gameState || gameState.winner || gameState.board[i] !== "") return;
+  const sym = gameState.pX === cur.name ? "X" : (gameState.pO === cur.name ? "O" : null);
+  if(!sym) return alert("Bu odada 2 oyuncu dolu!");
+  if(gameState.turn !== sym) return;
+  const b = [...gameState.board]; b[i] = sym;
+  const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  let win = "";
+  for(const [a,c,d] of wins) if(b[a] && b[a] === b[c] && b[a] === b[d]) win = cur.name + " (" + sym + ")";
+  if(!win && !b.includes("")) win = "Berabere";
+  update(ref(db, currentGameRoom), { board: b, turn: sym === "X" ? "O" : "X", winner: win });
+};
+window.resetGame = () => { if(currentGameRoom) update(ref(db, currentGameRoom), { board: ["","","","","","","","",""], turn: "X", winner: "" }); };
+
+window.logout = () => { cur = null; endCall(); document.getElementById("appView").classList.add("hidden"); document.getElementById("loginView").classList.remove("hidden"); document.getElementById("passwordInput").value = ""; };
+</script>
+</body>
+</html>
