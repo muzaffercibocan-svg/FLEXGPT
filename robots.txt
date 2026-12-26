@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://muzaffercibocan-svg.github.io/FLEXGPT/sitemap.xml
