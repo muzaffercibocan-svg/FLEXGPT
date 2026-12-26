@@ -3,7 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FLEXGPT - Oyun ve Sosyal Portalı</title>
+<title>FLEXGPT | Canlı Oyun, Sohbet ve Sosyal Portal</title>
+<meta name="description" content="FLEXGPT ile arkadaşlarınla canlı sesli ve görüntülü konuş, klan sohbetine katıl ve iki kişilik XOX düellosu oyna. Hemen oyuncu kartını oluştur!">
+<meta name="keywords" content="FLEXGPT, muzaffercibocan, canlı sohbet, xox oyunu, sesli sohbet, oyun portalı">
+<meta name="author" content="Muzaffer Cibocan">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://muzaffercibocan-svg.github.io
+
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://muzaffercibocan-svg.github.io
+<meta property="og:title" content="FLEXGPT — Yeni Nesil Oyun & Sosyal Portal">
+<meta property="og:description" content="Oda kodunu kur, arkadaşlarını davet et! Canlı sesli/görüntülü görüşme ve XOX düellosu seni bekliyor.">
+<meta property="og:site_name" content="FLEXGPT">
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="FLEXGPT — Oyun ve Sosyal Portal">
+<meta name="twitter:description" content="Canlı sohbet, görüntülü arama ve arkadaşlarınla XOX düellosu tek portalda!">
+
+
 <script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
 <script>
 window.OneSignalDeferred = window.OneSignalDeferred || [];
